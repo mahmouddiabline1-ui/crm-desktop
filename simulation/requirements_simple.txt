@@ -1,0 +1,15 @@
+# Simple requirements for Windows - uses latest compatible versions
+# These will install pre-built wheels (no compilation needed)
+
+fastapi
+uvicorn[standard]
+pydantic
+pandas
+numpy
+scikit-learn
+joblib
+
+
+
+
+

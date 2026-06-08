@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sawaed CRM ML API - Test Page</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #667eea;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        .section h2 {
+            color: #764ba2;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+            transition: all 0.3s;
+        }
+        button:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            background: #e9ecef;
+            border-radius: 8px;
+            white-space: pre-wrap;
+            font-family: 'Courier New', monospace;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .success {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+        }
+        .error {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+            font-weight: bold;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚀 Sawaed CRM ML API - Test Page</h1>
+        
+        <!-- Health Check -->
+        <div class="section">
+            <h2>1. Health Check</h2>
+            <button onclick="checkHealth()">Check API Health</button>
+            <div id="healthResult" class="result" style="display:none;"></div>
+        </div>
+
+        <!-- Lead Scoring -->
+        <div class="section">
+            <h2>2. Lead Scoring</h2>
+            <label>Lead Name:</label>
+            <input type="text" id="leadName" value="Ahmed Ali" placeholder="Enter lead name">
+            
+            <label>Source:</label>
+            <select id="leadSource">
+                <option value="Website">Website</option>
+                <option value="Social Media">Social Media</option>
+                <option value="Referral">Referral</option>
+                <option value="Email">Email</option>
+            </select>
+            
+            <label>Agent:</label>
+            <select id="leadAgent">
+                <option value="Agent1">Agent1</option>
+                <option value="Agent2">Agent2</option>
+                <option value="Unassigned">Unassigned</option>
+            </select>
+            
+            <label>Budget:</label>
+            <input type="number" id="leadBudget" value="5000" placeholder="Enter budget">
+            
+            <label>Tags (comma separated):</label>
+            <input type="text" id="leadTags" value="VIP, Interested" placeholder="tag1, tag2">
+            
+            <button onclick="testLeadScoring()">Get Lead Score</button>
+            <div id="leadResult" class="result" style="display:none;"></div>
+        </div>
+
+        <!-- Sales Forecast -->
+        <div class="section">
+            <h2>3. Sales Forecast</h2>
+            <label>Start Date:</label>
+            <input type="date" id="startDate" value="">
+            
+            <label>End Date:</label>
+            <input type="date" id="endDate" value="">
+            
+            <label>Avg Transactions:</label>
+            <input type="number" id="avgTransactions" value="5" placeholder="Average transactions per day">
+            
+            <button onclick="testSalesForecast()">Get Sales Forecast</button>
+            <div id="salesResult" class="result" style="display:none;"></div>
+        </div>
+
+        <!-- Customer Segmentation -->
+        <div class="section">
+            <h2>4. Customer Segmentation</h2>
+            <label>Recency (days since last purchase):</label>
+            <input type="number" id="recency" value="30" placeholder="Days">
+            
+            <label>Frequency (number of purchases):</label>
+            <input type="number" id="frequency" value="5" placeholder="Number">
+            
+            <label>Monetary (total spending):</label>
+            <input type="number" id="monetary" value="10000" placeholder="Amount">
+            
+            <label>Lead Count:</label>
+            <input type="number" id="leadCount" value="3" placeholder="Number">
+            
+            <label>Avg Budget:</label>
+            <input type="number" id="avgBudget" value="5000" placeholder="Amount">
+            
+            <button onclick="testCustomerSegment()">Get Customer Segment</button>
+            <div id="segmentResult" class="result" style="display:none;"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000/api';
+        
+        // Set default dates
+        const today = new Date();
+        const nextMonth = new Date(today);
+        nextMonth.setMonth(nextMonth.getMonth() + 1);
+        document.getElementById('startDate').value = today.toISOString().split('T')[0];
+        document.getElementById('endDate').value = nextMonth.toISOString().split('T')[0];
+
+        async function checkHealth() {
+            const resultDiv = document.getElementById('healthResult');
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result';
+            resultDiv.textContent = 'Loading...';
+            
+            try {
+                const response = await fetch(`${API_URL}/health`);
+                const data = await response.json();
+                resultDiv.className = 'result success';
+                resultDiv.textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `Error: ${error.message}\n\nMake sure the API is running on http://localhost:8000`;
+            }
+        }
+
+        async function testLeadScoring() {
+            const resultDiv = document.getElementById('leadResult');
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result';
+            resultDiv.textContent = 'Loading...';
+            
+            const lead = {
+                name: document.getElementById('leadName').value,
+                source: document.getElementById('leadSource').value,
+                agent: document.getElementById('leadAgent').value,
+                budget: parseFloat(document.getElementById('leadBudget').value),
+                tags: document.getElementById('leadTags').value.split(',').map(t => t.trim()).filter(t => t)
+            };
+            
+            try {
+                const response = await fetch(`${API_URL}/lead-scoring`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ lead })
+                });
+                const data = await response.json();
+                resultDiv.className = 'result success';
+                resultDiv.textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `Error: ${error.message}`;
+            }
+        }
+
+        async function testSalesForecast() {
+            const resultDiv = document.getElementById('salesResult');
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result';
+            resultDiv.textContent = 'Loading...';
+            
+            const request = {
+                start_date: document.getElementById('startDate').value,
+                end_date: document.getElementById('endDate').value,
+                avg_transactions: parseInt(document.getElementById('avgTransactions').value)
+            };
+            
+            try {
+                const response = await fetch(`${API_URL}/sales-forecast`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(request)
+                });
+                const data = await response.json();
+                resultDiv.className = 'result success';
+                resultDiv.textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `Error: ${error.message}`;
+            }
+        }
+
+        async function testCustomerSegment() {
+            const resultDiv = document.getElementById('segmentResult');
+            resultDiv.style.display = 'block';
+            resultDiv.className = 'result';
+            resultDiv.textContent = 'Loading...';
+            
+            const customer = {
+                recency: parseInt(document.getElementById('recency').value),
+                frequency: parseInt(document.getElementById('frequency').value),
+                monetary: parseFloat(document.getElementById('monetary').value),
+                lead_count: parseInt(document.getElementById('leadCount').value),
+                avg_budget: parseFloat(document.getElementById('avgBudget').value)
+            };
+            
+            try {
+                const response = await fetch(`${API_URL}/customer-segment`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ customer })
+                });
+                const data = await response.json();
+                resultDiv.className = 'result success';
+                resultDiv.textContent = JSON.stringify(data, null, 2);
+            } catch (error) {
+                resultDiv.className = 'result error';
+                resultDiv.textContent = `Error: ${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+
